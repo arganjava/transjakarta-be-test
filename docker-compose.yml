@@ -1,0 +1,83 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fleet
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fleet || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./configs/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  backend:
+    build: .
+    environment:
+      APP_PORT: "8080"
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/fleet?sslmode=disable
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+      MQTT_CLIENT_ID: fleet-subscriber
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      GEOFENCE_CENTER_LAT: "-6.175392"
+      GEOFENCE_CENTER_LON: "106.827153"
+      GEOFENCE_RADIUS_METERS: "50"
+    ports:
+      - "8080:8080"
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+  worker:
+    build: .
+    entrypoint: ["/app/worker"]
+    restart: always
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  publisher:
+    build: .
+    entrypoint: ["/app/publisher"]
+    restart: always
+    environment:
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+      VEHICLE_IDS: B1234XYZ
+    depends_on:
+      mosquitto:
+        condition: service_started
+
+volumes:
+  pgdata:
+

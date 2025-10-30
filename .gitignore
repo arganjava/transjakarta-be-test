@@ -1,0 +1,29 @@
+# Binaries
+/bin/
+/build/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go
+*.test
+coverage.out
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Env
+.env
+
+# Logs
+logs/
+*.log
+
+# Docker
+*.pid
+

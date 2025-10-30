@@ -1,0 +1,91 @@
+{
+	"info": {
+		"_postman_id": "083fa947-6415-4f84-ad8e-f35379037cca",
+		"name": "Transjakarta Fleet Management API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "3250937",
+		"_collection_link": "https://winter-comet-865523.postman.co/workspace/PRIBADI~07eca3e0-ffb9-4ca6-81e8-cd9ee8f89346/collection/3250937-083fa947-6415-4f84-ad8e-f35379037cca?action=share&source=collection_link&creator=3250937"
+	},
+	"item": [
+		{
+			"name": "Latest Location",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/vehicles/{{vehicle_id}}/location",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"vehicles",
+						"{{vehicle_id}}",
+						"location"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Location History",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/vehicles/{{vehicle_id}}/history?start={{start}}&end={{end}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"vehicles",
+						"{{vehicle_id}}",
+						"history"
+					],
+					"query": [
+						{
+							"key": "start",
+							"value": "{{start}}"
+						},
+						{
+							"key": "end",
+							"value": "{{end}}"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "vehicle_id",
+			"value": "B1234XYZ"
+		},
+		{
+			"key": "start",
+			"value": "0"
+		},
+		{
+			"key": "end",
+			"value": "0"
+		},
+		{
+			"key": "radius_m",
+			"value": "0"
+		}
+	]
+}
